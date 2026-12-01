@@ -1,4 +1,6 @@
-![PHP](https://img.shields.io/badge/PHP-%20^8.2-777BB4)
+[English](README.md) | [Português](README.pt.md)
+
+![PHP](https://img.shields.io/badge/PHP-%20^8.3-777BB4)
 ![PHPStan-Level](https://img.shields.io/badge/PHPStan-Level%209-224488)
 ![Pest-php](https://img.shields.io/badge/Tests-Passed-019733)
 ![License](https://img.shields.io/badge/License-MIT-777)
@@ -33,15 +35,15 @@ A lightweight **structural gate** for PHP payloads. Validates the shape before b
   Prefix any type with `?` (e.g., `?string`).
 
 - **Enum & Const validation**  
-  `enum(a|b|c)` and `const(value)`.
+  `enum(a|b|c)` and `const(value)` (`const` compares against the string value).
 
 - **Strict type matching**:  
   Supports: `string`, `int`, `float`, `number`, `numeric`,  
   `bool`, `boolean`, `array`, `list`, `object`, `null`,  
   `resource`, `callable`, `enum(a|b|c)`, `const(value)`.
 
-- **Zero dependencies**  
-  Pure PHP. No magic. No framework coupling.
+- **Contracts-only dependencies**  
+  Pure PHP. The only runtime dependency is `stougeiro/structure-contract`.
 
 ---
 
@@ -99,7 +101,7 @@ Schema doesn't replace business validation — it **precedes** it.
 Install via Composer:
 
 ```bash
-composer require stougeiro/schema
+composer require stougeiro/structure-schema
 ```
 
 
@@ -124,7 +126,7 @@ it's worth understanding the nuances between similar types:
 ### Simple validation
 
 ```php
-use STDW\Schema\Schema;
+use STDW\Structure\Schema\Schema;
 
 $schema = new Schema([
   'name' => 'string',
@@ -251,13 +253,17 @@ This rule applies only to nested schemas. Optional scalars remain strict:
 `string:o` accepts a missing key but rejects `null` and `[]`. Use `?string:o`
 when the value may also be `null`.
 
+> `optional()` and `many()` mutate the schema instance they are called on.
+> Create a dedicated instance per field; do not share one instance across
+> multiple fields.
+
 
 ## 🔥 Error Handling
 
 `Schema::validate()` accepts an optional second parameter by reference that will contain the first validation error message when the payload is invalid:
 
 ```php
-use STDW\Schema\Schema;
+use STDW\Structure\Schema\Schema;
 
 $schema = new Schema([
   'name' => 'string',
@@ -277,12 +283,16 @@ if ( ! $schema->validate($payload, $error)) {
 By default, errors are safe for exposition and logging: they include the path,
 the expected type and the actual type, but never the payload value.
 
+A malformed schema definition (unknown type, invalid `enum()`, or a
+non-string/non-`Schema` entry) throws `SchemaException` instead of returning
+`false`. Payload mismatches still return `false` and fill `$error`.
+
 ### Error verbosity
 
 Development and tests can opt into detailed messages:
 
 ```php
-use STDW\Schema\Schema;
+use STDW\Structure\Schema\Schema;
 
 Schema::development();
 
@@ -291,8 +301,9 @@ echo $error; // Invalid required [age]: expected [int], got ['12' (string)]
 ```
 
 `Schema::development()` is process-wide configuration; call it once at
-bootstrap, not per request. Production needs no call: redacted is the default.
-Simply omit `Schema::development()` outside development and tests.
+bootstrap, not per request. Call `Schema::production()` to restore the
+redacted default (e.g. at the end of a test). Production needs no call:
+redacted is the default.
 
 When using nested schemas, the error message includes the full path to the failing field:
 
@@ -324,8 +335,8 @@ if ( ! $schema->validate($payload, $error)) {
 
 ## ⚡ Performance
 
-Schema is designed to be lightweight. Zero dependencies, minimal
-overhead, static caching for repeated patterns.
+Schema is designed to be lightweight. No external dependencies, minimal
+overhead. The compiled representation is cached per instance and reused.
 
 For typical API payloads, validation runs almost instantly — fast
 enough to be a transparent gate in any request lifecycle.
