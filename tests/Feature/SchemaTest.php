@@ -1,23 +1,23 @@
 <?php declare(strict_types=1);
 
-use STDW\Schema\Schema;
+use STDW\Structure\Schema\Schema;
 
 //
 // 1. Simple Payload Validation
 //
 
 it('validates a simple user payload', function () {
-    $schema = new Schema([
-        'name' => 'string',
-        'age'  => 'int',
-    ]);
+$schema = new Schema([
+'name' => 'string',
+'age'  => 'int',
+]);
 
-    $payload = [
-        'name' => 'Sidney',
-        'age'  => 42,
-    ];
+$payload = [
+'name' => 'Sidney',
+'age'  => 42,
+];
 
-    expect($schema->validate($payload))->toBeTrue();
+expect($schema->validate($payload))->toBeTrue();
 });
 
 
@@ -26,18 +26,18 @@ it('validates a simple user payload', function () {
 //
 
 it('fails when a required field is missing', function () {
-    $schema = new Schema([
-        'name' => 'string',
-        'age'  => 'int',
-    ]);
+$schema = new Schema([
+'name' => 'string',
+'age'  => 'int',
+]);
 
-    $payload = [
-        'name' => 'Sidney',
-    ];
+$payload = [
+'name' => 'Sidney',
+];
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe('Missing required: age');
+expect($error)->toBe('Missing required: age');
 });
 
 
@@ -46,18 +46,18 @@ it('fails when a required field is missing', function () {
 //
 
 it('validates a real-world enum', function () {
-    $schema = new Schema([
-        'status' => 'enum(active|inactive|pending)',
-    ]);
+$schema = new Schema([
+'status' => 'enum(active|inactive|pending)',
+]);
 
-    $payload = ['status' => 'active'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['status' => 'active'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['status' => 'pending'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['status' => 'pending'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['status' => 'invalid'];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['status' => 'invalid'];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -66,15 +66,15 @@ it('validates a real-world enum', function () {
 //
 
 it('validates const rule for fixed type', function () {
-    $schema = new Schema([
-        'role' => 'const(admin)',
-    ]);
+$schema = new Schema([
+'role' => 'const(admin)',
+]);
 
-    $payload = ['role' => 'admin'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['role' => 'admin'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['role' => 'user'];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['role' => 'user'];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -83,18 +83,18 @@ it('validates const rule for fixed type', function () {
 //
 
 it('validates nullable fields', function () {
-    $schema = new Schema([
-        'nickname' => '?string',
-    ]);
+$schema = new Schema([
+'nickname' => '?string',
+]);
 
-    $payload = ['nickname' => null];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['nickname' => null];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['nickname' => 'Sid'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['nickname' => 'Sid'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['nickname' => 123];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['nickname' => 123];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -103,18 +103,18 @@ it('validates nullable fields', function () {
 //
 
 it('validates optional fields using :o suffix', function () {
-    $schema = new Schema([
-        'bio' => 'string:o',
-    ]);
+$schema = new Schema([
+'bio' => 'string:o',
+]);
 
-    $payload = [];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = [];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['bio' => 'Hello world'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['bio' => 'Hello world'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['bio' => 123];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['bio' => 123];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -123,23 +123,23 @@ it('validates optional fields using :o suffix', function () {
 //
 
 it('validates nested user profile', function () {
-    $schema = new Schema([
-        'user' => new Schema([
-            'id'    => 'int',
-            'name'  => 'string',
-            'email' => 'string',
-        ]),
-    ]);
+$schema = new Schema([
+'user' => new Schema([
+    'id'    => 'int',
+    'name'  => 'string',
+    'email' => 'string',
+]),
+]);
 
-    $payload = [
-        'user' => [
-            'id'    => 10,
-            'name'  => 'Sidney',
-            'email' => 'sidney@example.com',
-        ],
-    ];
+$payload = [
+'user' => [
+    'id'    => 10,
+    'name'  => 'Sidney',
+    'email' => 'sidney@example.com',
+],
+];
 
-    expect($schema->validate($payload))->toBeTrue();
+expect($schema->validate($payload))->toBeTrue();
 });
 
 
@@ -148,27 +148,27 @@ it('validates nested user profile', function () {
 //
 
 it('fails nested schema validation', function () {
-    $schema = new Schema([
-        'template' => 'string',
-        'user' => new Schema([
-            'id'    => 'int',
-            'name'  => 'string',
-            'email' => 'string',
-        ]),
-    ]);
+$schema = new Schema([
+'template' => 'string',
+'user' => new Schema([
+    'id'    => 'int',
+    'name'  => 'string',
+    'email' => 'string',
+]),
+]);
 
-    $payload = [
-        'template' => 'user_model',
-        'user' => [
-            'id'    => 'not-int',
-            'name'  => 'Sidney',
-            'email' => 'sidney@example.com',
-        ],
-    ];
+$payload = [
+'template' => 'user_model',
+'user' => [
+    'id'    => 'not-int',
+    'name'  => 'Sidney',
+    'email' => 'sidney@example.com',
+],
+];
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe("Invalid required [user.id]: expected [int], got ['not-int' (string)]");
+expect($error)->toBe("Invalid required [user.id]: expected [int], got ['not-int' (string)]");
 });
 
 
@@ -177,31 +177,31 @@ it('fails nested schema validation', function () {
 //
 
 it('validates optional nested schema', function () {
-    $schema = new Schema([
-        'profile' => (new Schema([
-            'bio' => 'string',
-            'age' => 'int',
-        ]))->optional(),
-    ]);
+$schema = new Schema([
+'profile' => (new Schema([
+    'bio' => 'string',
+    'age' => 'int',
+]))->optional(),
+]);
 
-    $payload = [];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = [];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = [
-        'profile' => [
-            'bio' => 'Hello',
-            'age' => 30,
-        ]
-    ];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = [
+'profile' => [
+    'bio' => 'Hello',
+    'age' => 30,
+]
+];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = [
-        'profile' => [
-            'bio' => 'Hello',
-            'age' => 'wrong',
-        ]
-    ];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = [
+'profile' => [
+    'bio' => 'Hello',
+    'age' => 'wrong',
+]
+];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -210,18 +210,18 @@ it('validates optional nested schema', function () {
 //
 
 it('fails when unexpected fields are present', function () {
-    $schema = new Schema([
-        'name' => 'string',
-    ]);
+$schema = new Schema([
+'name' => 'string',
+]);
 
-    $payload = [
-        'name' => 'Sidney',
-        'extra' => 'not allowed',
-    ];
+$payload = [
+'name' => 'Sidney',
+'extra' => 'not allowed',
+];
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe('Unexpected fields: [extra]');
+expect($error)->toBe('Unexpected fields: [extra]');
 });
 
 
@@ -230,28 +230,28 @@ it('fails when unexpected fields are present', function () {
 //
 
 it('validates a realistic API payload', function () {
-    $schema = new Schema([
-        'id'       => 'int',
-        'name'     => 'string',
-        'email'    => 'string',
-        'status'   => 'enum(active|inactive|pending)',
-        'metadata' => (new Schema([
-            'ip'        => 'string',
-            'userAgent' => 'string:o',
-        ]))->optional(),
-    ]);
+$schema = new Schema([
+'id'       => 'int',
+'name'     => 'string',
+'email'    => 'string',
+'status'   => 'enum(active|inactive|pending)',
+'metadata' => (new Schema([
+    'ip'        => 'string',
+    'userAgent' => 'string:o',
+]))->optional(),
+]);
 
-    $payload = [
-        'id'     => 1,
-        'name'   => 'Sidney',
-        'email'  => 'sidney@example.com',
-        'status' => 'active',
-        'metadata' => [
-            'ip' => '127.0.0.1',
-        ],
-    ];
+$payload = [
+'id'     => 1,
+'name'   => 'Sidney',
+'email'  => 'sidney@example.com',
+'status' => 'active',
+'metadata' => [
+    'ip' => '127.0.0.1',
+],
+];
 
-    expect($schema->validate($payload))->toBeTrue();
+expect($schema->validate($payload))->toBeTrue();
 });
 
 
@@ -260,20 +260,20 @@ it('validates a realistic API payload', function () {
 //
 
 it('validates API payload with boolean field', function () {
-    $schema = new Schema([
-        'id'     => 'int',
-        'name'   => 'string',
-        'active' => 'boolean',
-    ]);
+$schema = new Schema([
+'id'     => 'int',
+'name'   => 'string',
+'active' => 'boolean',
+]);
 
-    $payload = ['id' => 1, 'name' => 'Test', 'active' => true];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['id' => 1, 'name' => 'Test', 'active' => true];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['id' => 1, 'name' => 'Test', 'active' => false];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['id' => 1, 'name' => 'Test', 'active' => false];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['id' => 1, 'name' => 'Test', 'active' => 1];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['id' => 1, 'name' => 'Test', 'active' => 1];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -282,19 +282,19 @@ it('validates API payload with boolean field', function () {
 //
 
 it('validates API payload with numeric fields', function () {
-    $schema = new Schema([
-        'price'    => 'number',
-        'quantity' => 'numeric',
-    ]);
+$schema = new Schema([
+'price'    => 'number',
+'quantity' => 'numeric',
+]);
 
-    $payload = ['price' => 10, 'quantity' => 5];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['price' => 10, 'quantity' => 5];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['price' => 10, 'quantity' => '5'];
-    expect($schema->validate($payload))->toBeTrue();
+$payload = ['price' => 10, 'quantity' => '5'];
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload = ['price' => '10', 'quantity' => 5];
-    expect($schema->validate($payload))->toBeFalse();
+$payload = ['price' => '10', 'quantity' => 5];
+expect($schema->validate($payload))->toBeFalse();
 });
 
 
@@ -303,19 +303,19 @@ it('validates API payload with numeric fields', function () {
 //
 
 it('validates deeply nested payload with error path', function () {
-    $schema = new Schema([
-        'company' => new Schema([
-            'address' => new Schema([
-                'zip' => 'string',
-            ]),
-        ]),
-    ]);
+$schema = new Schema([
+'company' => new Schema([
+    'address' => new Schema([
+        'zip' => 'string',
+    ]),
+]),
+]);
 
-    $payload = ['company' => ['address' => ['zip' => 123]]];
+$payload = ['company' => ['address' => ['zip' => 123]]];
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe("Invalid required [company.address.zip]: expected [string], got [123 (int)]");
+expect($error)->toBe("Invalid required [company.address.zip]: expected [string], got [123 (int)]");
 });
 
 
@@ -324,16 +324,16 @@ it('validates deeply nested payload with error path', function () {
 //
 
 it('shows all unexpected fields in error', function () {
-    $schema = new Schema([
-        'id'   => 'int',
-        'name' => 'string',
-    ]);
+$schema = new Schema([
+'id'   => 'int',
+'name' => 'string',
+]);
 
-    $payload = ['id' => 1, 'name' => 'Test', 'extra1' => 'x', 'extra2' => 'y'];
+$payload = ['id' => 1, 'name' => 'Test', 'extra1' => 'x', 'extra2' => 'y'];
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe('Unexpected fields: [extra1, extra2]');
+expect($error)->toBe('Unexpected fields: [extra1, extra2]');
 });
 
 
@@ -342,26 +342,26 @@ it('shows all unexpected fields in error', function () {
 //
 
 it('validates a payload with a list of users', function () {
-    $schema = new Schema([
-        'users' => (new Schema([
-            'id'    => 'int',
-            'name'  => 'string',
-            'email' => 'string',
-        ]))->many(),
-    ]);
+$schema = new Schema([
+'users' => (new Schema([
+    'id'    => 'int',
+    'name'  => 'string',
+    'email' => 'string',
+]))->many(),
+]);
 
-    $payload = [
-        'users' => [
-            ['id' => 1, 'name' => 'Ana', 'email' => 'ana@example.com'],
-            ['id' => 2, 'name' => 'Bia', 'email' => 'bia@example.com'],
-        ],
-    ];
+$payload = [
+'users' => [
+    ['id' => 1, 'name' => 'Ana', 'email' => 'ana@example.com'],
+    ['id' => 2, 'name' => 'Bia', 'email' => 'bia@example.com'],
+],
+];
 
-    expect($schema->validate($payload))->toBeTrue();
+expect($schema->validate($payload))->toBeTrue();
 
-    $payload['users'][1]['email'] = 123;
+$payload['users'][1]['email'] = 123;
 
-    $schema->validate($payload, $error);
+$schema->validate($payload, $error);
 
-    expect($error)->toBe('Invalid required [users.1.email]: expected [string], got [123 (int)]');
+expect($error)->toBe('Invalid required [users.1.email]: expected [string], got [123 (int)]');
 });
