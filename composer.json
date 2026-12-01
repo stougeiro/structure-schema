@@ -64,6 +64,6 @@
         "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
         "test": "vendor/bin/pest --testsuite='Test Suite'",
         "test:coverage": "vendor/bin/pest --testsuite='Test Suite' --coverage --min=80",
-        "test:perf": "vendor/bin/pest --testsuite=Performance"
+        "test:perf": "@php -d pcov.enabled=0 -d xdebug.mode=off vendor/bin/pest --testsuite=Performance"
     }
 }
