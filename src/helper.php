@@ -1,11 +1,12 @@
 <?php declare(strict_types=1);
 
-    use STDW\Schema\Schema;
+use STDW\Structure\Schema\Schema;
 
 
+if ( ! function_exists('schema')) {
     /**
      * Create a new schema instance.
-     * 
+     *
      * @param array<string, mixed> $schema
      * @return Schema
      */
@@ -13,3 +14,4 @@
     {
         return new Schema($schema);
     }
+}
