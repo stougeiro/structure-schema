@@ -1,5 +1,5 @@
 {
-    "name": "stougeiro/schema",
+    "name": "stougeiro/structure-schema",
     "description": "A lightweight structural gate for PHP payloads. Validates the shape before business logic validates the content.",
     "type": "library",
     "minimum-stability": "stable",
@@ -25,8 +25,8 @@
         "data"
     ],
     "support": {
-        "issues": "https://github.com/stougeiro/schema/issues",
-        "source": "https://github.com/stougeiro/schema"
+        "issues": "https://github.com/stougeiro/structure-schema/issues",
+        "source": "https://github.com/stougeiro/structure-schema"
     },
     "funding": [
         {
@@ -36,14 +36,15 @@
     ],
     "autoload": {
         "psr-4": {
-            "STDW\\Schema\\": "src/"
+            "STDW\\Structure\\Schema\\": "src/"
         },
         "files": [
             "src/helper.php"
         ]
     },
     "require": {
-        "php": ">=8.2"
+        "php": "^8.3",
+        "stougeiro/structure-contract": "^0.1"
     },
     "autoload-dev": {
         "psr-4": {
@@ -58,5 +59,11 @@
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }
+    },
+    "scripts": {
+        "stan": "@php vendor/bin/phpstan analyse -c phpstan.neon",
+        "test": "vendor/bin/pest --testsuite='Test Suite'",
+        "test:coverage": "vendor/bin/pest --testsuite='Test Suite' --coverage --min=80",
+        "test:perf": "vendor/bin/pest --testsuite=Performance"
     }
 }
