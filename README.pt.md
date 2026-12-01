@@ -20,7 +20,10 @@ lógica de negócio valide o conteúdo.
 - **Schemas aninhados**: valide payloads complexos com qualquer profundidade.
 - **Listas de schemas**: `$schema->many()` valida uma lista de objetos com a
   mesma estrutura.
-- **Campos opcionais**: `string:o` ou `$schema->optional()`.
+- **Campos opcionais**: use o sufixo `:o` para uma **regra de campo** opcional
+  (`string:o`, `int:o`, …) e `$schema->optional()` para um **schema aninhado**
+  opcional. São mecanismos diferentes: `:o` marca a chave como opcional;
+  `optional()` se aplica ao `Schema` aninhado.
 - **Tipos anuláveis**: prefixe com `?` (ex.: `?string`).
 - **Enum e Const**: `enum(a|b|c)` e `const(value)` (compara com o valor string).
 - **Tipos estritos**: `string`, `int`, `float`, `number`, `numeric`, `bool`,
@@ -186,6 +189,9 @@ echo $error; // Invalid optional [snippet]: expected [array], got [int]
 ```
 
 ### Schemas aninhados opcionais
+
+`:o` é um sufixo de regra de campo (chave opcional); `optional()` é para
+schemas aninhados.
 
 Para um schema aninhado, `optional()` significa “sem conteúdo”: a chave pode
 estar ausente, ser `null` ou um array vazio. Qualquer array não vazio é

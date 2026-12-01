@@ -29,7 +29,10 @@ A lightweight **structural gate** for PHP payloads. Validates the shape before b
   Use `$schema->many()` to validate a list of objects against the same structure.
 
 - **Optional fields**:  
-  Use `string:o` or `$schema->optional()` for optional nested schemas.
+  Use the `:o` suffix for an optional **field rule** (`string:o`, `int:o`, …)
+  and `$schema->optional()` for an optional **nested schema**. They are
+  different: `:o` marks the key as optional, while `optional()` applies to a
+  nested `Schema`.
 
 - **Nullable types**:  
   Prefix any type with `?` (e.g., `?string`).
@@ -229,6 +232,8 @@ echo $error; // Invalid optional [snippet]: expected [array], got [int]
 ```
 
 ### Optional nested schemas
+
+`:o` is a field-rule suffix (optional key); `optional()` is for nested schemas.
 
 For a nested schema, `optional()` means "no content": the key may be absent,
 `null`, or an empty array. Any non-empty array is validated normally.
