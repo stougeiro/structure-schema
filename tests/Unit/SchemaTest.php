@@ -140,7 +140,8 @@ it('validates const rule', function () {
 it('rejects empty const()', function () {
     $schema = new Schema(['role' => 'const()']);
 
-    expect($schema->validate(['role' => 'anything']))->toBeFalse();
+    expect(fn () => $schema->validate(['role' => 'anything']))
+        ->toThrow(SchemaException::class, "Invalid const definition: 'const()' has no value");
 });
 
 
@@ -167,7 +168,8 @@ it('validates enum(,) rule', function () {
 it('rejects empty enum()', function () {
     $schema = new Schema(['status' => 'enum()']);
 
-    expect($schema->validate(['status' => 'anything']))->toBeFalse();
+    expect(fn () => $schema->validate(['status' => 'anything']))
+        ->toThrow(SchemaException::class, "Invalid enum definition: 'enum()' has no values");
 });
 
 it('rejects boolean in enum', function () {

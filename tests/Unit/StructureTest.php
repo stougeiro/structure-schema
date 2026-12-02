@@ -99,3 +99,40 @@ it('describes resource payloads in errors', function () {
         fclose($resource);
     }
 });
+
+it('treats const as a single-item enum', function () {
+    $values = [1, '1', 1.0, '1.0', '1.00', true, false, null, [], '2'];
+
+    $const = new Schema(['v' => 'const(1)']);
+    $enum = new Schema(['v' => 'enum(1)']);
+
+    foreach ($values as $value) {
+        expect($const->validate(['v' => $value]))
+            ->toBe($enum->validate(['v' => $value]));
+    }
+
+    expect($const->validate(['v' => 1]))->toBeTrue()
+        ->and($const->validate(['v' => '1']))->toBeTrue()
+        ->and($const->validate(['v' => 1.0]))->toBeTrue()
+        ->and($const->validate(['v' => '1.0']))->toBeFalse()
+        ->and($const->validate(['v' => '1.00']))->toBeFalse()
+        ->and($const->validate(['v' => true]))->toBeFalse();
+});
+
+it('compares decimal const values as strings', function () {
+    $const = new Schema(['v' => 'const(1.00)']);
+    $enum = new Schema(['v' => 'enum(1.00)']);
+
+    expect($const->validate(['v' => '1.00']))->toBeTrue()
+        ->and($const->validate(['v' => 1.0]))->toBeFalse()
+        ->and($const->validate(['v' => 1]))->toBeFalse()
+        ->and($enum->validate(['v' => '1.00']))->toBeTrue();
+});
+
+it('rejects empty const and enum definitions', function () {
+    expect(fn () => (new Schema(['v' => 'const()']))->validate(['v' => 'x']))
+        ->toThrow(SchemaException::class, "Invalid const definition: 'const()' has no value");
+
+    expect(fn () => (new Schema(['v' => 'enum()']))->validate(['v' => 'x']))
+        ->toThrow(SchemaException::class, "Invalid enum definition: 'enum()' has no values");
+});

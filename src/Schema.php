@@ -6,7 +6,7 @@ use STDW\Contract\Structure\SchemaInterface;
 use STDW\Structure\Schema\Exception\SchemaException;
 
 
-class Schema implements SchemaInterface
+final class Schema implements SchemaInterface
 {
     /**
      * @var array<int, mixed>
@@ -55,7 +55,7 @@ class Schema implements SchemaInterface
      * @param array<string, mixed> $schema
      */
     public function __construct(
-        private array $schema )
+        private readonly array $schema )
     { }
 
 
@@ -325,23 +325,11 @@ class Schema implements SchemaInterface
 
 
         if (str_starts_with($type, 'const(') && str_ends_with($type, ')')) {
-            $content = $this->constValue($type);
-            $result = ($content !== '' && $value === $content);
-
-            return $isNullable ? (is_null($value) || $result) : $result;
+            return $this->matchesOptions($value, [$this->constValue($type)], $isNullable);
         }
 
         if (str_starts_with($type, 'enum(') && str_ends_with($type, ')')) {
-            $options = $this->enumOptions($type);
-
-            if ($options === [] || is_bool($value)) {
-                return false;
-            }
-
-            $normalizedValue = is_numeric($value) ? (string) $value : $value;
-            $result = in_array($normalizedValue, $options, true);
-
-            return $isNullable ? (is_null($value) || $result) : $result;
+            return $this->matchesOptions($value, $this->enumOptions($type), $isNullable);
         }
 
         $result = match($type) {
@@ -367,7 +355,17 @@ class Schema implements SchemaInterface
 
     protected function constValue(string $type): string
     {
-        return $this->constCache[$type] ??= trim(substr($type, 6, -1));
+        if (array_key_exists($type, $this->constCache)) {
+            return $this->constCache[$type];
+        }
+
+        $content = trim(substr($type, 6, -1));
+
+        if ($content === '') {
+            throw new SchemaException("Invalid const definition: '{$type}' has no value");
+        }
+
+        return $this->constCache[$type] = $content;
     }
 
     /**
@@ -384,7 +382,7 @@ class Schema implements SchemaInterface
         $content = trim(substr($type, 5, -1));
 
         if ($content === '') {
-            return $this->enumCache[$type] = [];
+            throw new SchemaException("Invalid enum definition: '{$type}' has no values");
         }
 
         $separator = str_contains($content, '|') ? '|' : ',';
@@ -398,6 +396,27 @@ class Schema implements SchemaInterface
             static fn (string $option): string => is_numeric($option) ? (string) $option : $option,
             $options
         );
+    }
+
+    /**
+     * @param mixed $value
+     * @param array<int, string> $options
+     * @param bool $isNullable
+     * @return bool
+     */
+    private function matchesOptions(mixed $value, array $options, bool $isNullable): bool
+    {
+        if (is_null($value)) {
+            return $isNullable;
+        }
+
+        if (is_bool($value)) {
+            return false;
+        }
+
+        $normalized = is_numeric($value) ? (string) $value : $value;
+
+        return is_string($normalized) && in_array($normalized, $options, true);
     }
 
     /**
