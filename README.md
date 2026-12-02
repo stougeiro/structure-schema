@@ -38,7 +38,10 @@ A lightweight **structural gate** for PHP payloads. Validates the shape before b
   Prefix any type with `?` (e.g., `?string`).
 
 - **Enum & Const validation**  
-  `enum(a|b|c)` and `const(value)` (`const` compares against the string value).
+  `enum(a|b|c)` and `const(value)` — `const(x)` is a single-item `enum(x)`.
+  Both compare the normalized string value (numbers become strings; `bool`
+  never matches). Empty definitions are invalid. Exact decimal formatting
+  (e.g. `1.00`) is a domain concern.
 
 - **Strict type matching**:  
   Supports: `string`, `int`, `float`, `number`, `numeric`,  

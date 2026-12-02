@@ -25,7 +25,10 @@ lógica de negócio valide o conteúdo.
   opcional. São mecanismos diferentes: `:o` marca a chave como opcional;
   `optional()` se aplica ao `Schema` aninhado.
 - **Tipos anuláveis**: prefixe com `?` (ex.: `?string`).
-- **Enum e Const**: `enum(a|b|c)` e `const(value)` (compara com o valor string).
+- **Enum e Const**: `enum(a|b|c)` e `const(value)` — `const(x)` é um
+  `enum(x)` de um item só. Ambos comparam o valor string normalizado (números
+  viram string; `bool` nunca casa). Definições vazias são inválidas.
+  Formatação decimal exata (ex.: `1.00`) é responsabilidade do domínio.
 - **Tipos estritos**: `string`, `int`, `float`, `number`, `numeric`, `bool`,
   `boolean`, `array`, `list`, `object`, `null`, `resource`, `callable`,
   `enum(...)`, `const(...)`.
